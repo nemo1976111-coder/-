@@ -1,0 +1,37 @@
+<resources>
+    <string name="app_name">مكتبتي</string>
+    <string name="full_library_name">مكتبتي</string>
+    <string name="library_subtitle">المكتبة الإلكترونية العامة التفاعلية</string>
+    <string name="sign_in_with_google">تسجيل الدخول عبر Google</string>
+    <string name="sign_in_prompt">انضم إلى مكتبتي لتصفح الكتب وقراءتها وحفظها ومناقشتها عبر الإنترنت</string>
+    <string name="setup_profile_title">إعداد حسابك في مكتبتي</string>
+    <string name="setup_profile_subtitle">أدخل اسم الحساب والمعرف الخاص بك للانضمام إلى المكتبة والتفاعل مع القراء</string>
+    <string name="account_name_label">اسم الحساب</string>
+    <string name="handle_label">المعرف (يبدأ بـ @ وبدون مسافات)</string>
+    <string name="bio_label">نبذة تعريفية (اختياري)</string>
+    <string name="save_and_enter">حفظ والدخول للمكتبة</string>
+    <string name="nav_feed">المكتبة</string>
+    <string name="nav_activities">النشاطات</string>
+    <string name="nav_search">البحث</string>
+    <string name="nav_lists">قوائمي</string>
+    <string name="nav_notifications">الإشعارات</string>
+    <string name="nav_chat">الدردشة</string>
+    <string name="nav_profile">حسابي</string>
+    <string name="nav_dino">الديناصور</string>
+    <string name="nav_nes">NES</string>
+    <string name="publish_book">نشر كتاب</string>
+    <string name="book_title_label">عنوان الكتاب</string>
+    <string name="book_author_label">اسم المؤلف</string>
+    <string name="book_category_label">تصنيف الكتاب (النوع)</string>
+    <string name="book_synopsis_label">نبذة عن الكتاب</string>
+    <string name="choose_image">صورة كتاب</string>
+    <string name="choose_pdf">ملف PDF / DjVu</string>
+    <string name="publish_now">نشر للجميع</string>
+    <string name="comments_title">التعليقات</string>
+    <string name="write_comment_hint">أضف تعليقاً...</string>
+    <string name="save_to_list">حفظ في قائمة</string>
+    <string name="follow_action">متابعة</string>
+    <string name="following_status">متابَع</string>
+    <string name="open_pdf_reader">فتح وقراءة الكتاب</string>
+    <string name="sign_out">تسجيل الخروج</string>
+</resources>

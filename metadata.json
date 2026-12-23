@@ -1,0 +1,6 @@
+{
+  "name": "مكتبتي",
+  "description": "مكتبتي - مكتبة إلكترونية عامة تفاعلية لنشر الكتب بصيغتي PDF و DjVu وروابط Google Drive وقراءتها وحفظها ومناقشتها.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

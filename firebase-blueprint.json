@@ -1,0 +1,427 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public library member profile without PII.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "displayName": { "type": "string", "description": "Account display name" },
+        "handle": { "type": "string", "description": "Unique handle starting with @ and no spaces" },
+        "handleLower": { "type": "string", "description": "Lowercase handle for uniqueness lookups" },
+        "bio": { "type": "string", "description": "Optional short bio" },
+        "publicProfile": { "type": "boolean", "description": "Always true for public community directory" },
+        "followersCount": { "type": "integer", "description": "Total followers count" },
+        "followingCount": { "type": "integer", "description": "Total following count" },
+        "postsCount": { "type": "integer", "description": "Total published books count" },
+        "chatCode": { "type": "string", "description": "Permanent 5-digit privacy chat code (or 7780 for verified Developer)" },
+        "developerAccount": { "type": "boolean", "description": "Verified developer status granting IM A DEV badge and code 7780" },
+        "publisherAccount": { "type": "boolean", "description": "Synced admin/publisher status granting publisher badge" },
+        "booksReadCount": { "type": "integer", "description": "Total unique books opened for reading" },
+        "totalReadingSeconds": { "type": "integer", "description": "Cumulative non-consecutive reading seconds" },
+        "customBadges": { "type": "array", "description": "Developer-awarded custom and rare badges (e.g., IM WHITE HAT)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "displayName", "handle", "handleLower", "publicProfile", "followersCount", "followingCount", "postsCount", "createdAt", "updatedAt"]
+    },
+    "BookPost": {
+      "title": "BookPost",
+      "description": "Public book post shared across all library users with PDF/DjVu or image preview and synopsis.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "description": "Publisher Firebase Auth UID" },
+        "publisherName": { "type": "string", "description": "Publisher account name" },
+        "publisherHandle": { "type": "string", "description": "Publisher @handle" },
+        "title": { "type": "string", "description": "Book title" },
+        "bookAuthor": { "type": "string", "description": "Book author name" },
+        "category": { "type": "string", "description": "Book genre/category" },
+        "synopsis": { "type": "string", "description": "Book summary/description shown under attachment" },
+        "attachmentType": { "type": "string", "enum": ["IMAGE", "PDF"], "description": "Type of book attachment" },
+        "previewBase64": { "type": "string", "description": "Compressed JPEG Base64 for image post or PDF/DjVu page-1 cover" },
+        "pdfFileName": { "type": "string", "description": "Optional PDF or DjVu file name" },
+        "pdfPageCount": { "type": "integer", "description": "Optional PDF or DjVu page count" },
+        "pdfChunkCount": { "type": "integer", "description": "Optional number of stored Base64 chunks (up to 150MB)" },
+        "driveFileId": { "type": "string", "description": "Optional Google Drive file ID for uncapped publisher-hosted PDFs/DjVu" },
+        "fileSizeBytes": { "type": "integer", "description": "Optional book file size in bytes" },
+        "externalPdfUrl": { "type": "string", "description": "Optional external URL for Google Drive or direct books" },
+        "visibility": { "type": "string", "enum": ["PUBLIC"], "description": "Public library visibility" },
+        "likesCount": { "type": "integer", "description": "Total likes count" },
+        "commentsCount": { "type": "integer", "description": "Total comments count" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["authorId", "publisherName", "publisherHandle", "title", "bookAuthor", "category", "synopsis", "attachmentType", "previewBase64", "visibility", "likesCount", "commentsCount", "createdAt", "updatedAt"]
+    },
+    "PdfChunk": {
+      "title": "PdfChunk",
+      "description": "Chunked Base64 PDF/DjVu payload stored for in-app reading.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string" },
+        "authorId": { "type": "string" },
+        "chunkIndex": { "type": "integer" },
+        "dataBase64": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "authorId", "chunkIndex", "dataBase64", "createdAt"]
+    },
+    "BookComment": {
+      "title": "BookComment",
+      "description": "User comment or threaded reply with @mentions on a public book post.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorHandle": { "type": "string" },
+        "text": { "type": "string" },
+        "parentCommentId": { "type": "string" },
+        "replyToAuthorId": { "type": "string" },
+        "replyToAuthorName": { "type": "string" },
+        "replyToAuthorHandle": { "type": "string" },
+        "mentions": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "authorId", "authorName", "authorHandle", "text", "createdAt"]
+    },
+    "PostLike": {
+      "title": "PostLike",
+      "description": "Tracks which user liked a post.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "userId", "createdAt"]
+    },
+    "FollowRelation": {
+      "title": "FollowRelation",
+      "description": "Tracks follower -> target user follow relationship.",
+      "type": "object",
+      "properties": {
+        "followerId": { "type": "string" },
+        "targetId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["followerId", "targetId", "createdAt"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "In-app notification for likes, comments, replies, mentions, and new posts.",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string" },
+        "actorId": { "type": "string" },
+        "actorName": { "type": "string" },
+        "actorHandle": { "type": "string" },
+        "type": { "type": "string", "enum": ["LIKE", "COMMENT", "NEW_POST"] },
+        "postId": { "type": "string" },
+        "postTitle": { "type": "string" },
+        "previewText": { "type": "string" },
+        "readStatus": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientId", "actorId", "actorName", "actorHandle", "type", "postId", "postTitle", "readStatus", "createdAt"]
+    },
+    "UserCollection": {
+      "title": "UserCollection",
+      "description": "Custom reading list / collection created by a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "interestCategory": { "type": "string" },
+        "description": { "type": "string" },
+        "postIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "interestCategory", "postIds", "createdAt", "updatedAt"]
+    },
+    "ReadBookRecord": {
+      "title": "ReadBookRecord",
+      "description": "Tracks unique books opened by a user toward the 50-book active badge.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "bookId": { "type": "string" },
+        "openedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "bookId", "openedAt"]
+    },
+    "LibraryAdminConfig": {
+      "title": "LibraryAdminConfig",
+      "description": "Per-user record granting book publishing rights to an authorized library admin.",
+      "type": "object",
+      "properties": {
+        "adminUid": { "type": "string" },
+        "activatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["adminUid", "activatedAt"]
+    },
+    "SecretClaim": {
+      "title": "SecretClaim",
+      "description": "Write-only atomic claim verification document for activating a library admin.",
+      "type": "object",
+      "properties": {
+        "adminUid": { "type": "string" },
+        "secretCode": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["adminUid", "secretCode", "createdAt"]
+    },
+    "DeveloperConfig": {
+      "title": "DeveloperConfig",
+      "description": "Per-user record granting verified developer status (IM A DEV, code 7780, custom badge distribution).",
+      "type": "object",
+      "properties": {
+        "devUid": { "type": "string" },
+        "activatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["devUid", "activatedAt"]
+    },
+    "DeveloperClaim": {
+      "title": "DeveloperClaim",
+      "description": "Write-only atomic claim verification document for activating developer status with IMADEV.",
+      "type": "object",
+      "properties": {
+        "devUid": { "type": "string" },
+        "secretCode": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["devUid", "secretCode", "createdAt"]
+    },
+    "ChatCodeDirectory": {
+      "title": "ChatCodeDirectory",
+      "description": "Exact-lookup-only privacy directory mapping a 5-digit code (or 7780 for Developer) to a member.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "handle": { "type": "string" },
+        "chatCode": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "handle", "chatCode", "createdAt"]
+    },
+    "ChatThread": {
+      "title": "ChatThread",
+      "description": "Private 1-on-1 conversation thread visible strictly to its two participants.",
+      "type": "object",
+      "properties": {
+        "participants": { "type": "array" },
+        "userAId": { "type": "string" },
+        "userAName": { "type": "string" },
+        "userAHandle": { "type": "string" },
+        "userAChatCode": { "type": "string" },
+        "userBId": { "type": "string" },
+        "userBName": { "type": "string" },
+        "userBHandle": { "type": "string" },
+        "userBChatCode": { "type": "string" },
+        "lastMessageText": { "type": "string" },
+        "lastMessageSenderId": { "type": "string" },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "unreadFor": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participants", "userAId", "userAName", "userAHandle", "userAChatCode", "userBId", "userBName", "userBHandle", "userBChatCode", "lastMessageText", "lastMessageSenderId", "unreadFor", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Private message or shared book recommendation inside a ChatThread.",
+      "type": "object",
+      "properties": {
+        "chatId": { "type": "string" },
+        "participants": { "type": "array" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderHandle": { "type": "string" },
+        "text": { "type": "string" },
+        "sharedPostId": { "type": "string" },
+        "sharedPostTitle": { "type": "string" },
+        "sharedPostAuthor": { "type": "string" },
+        "sharedPostAttachmentType": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["chatId", "participants", "senderId", "senderName", "senderHandle", "text", "createdAt"]
+    },
+    "ActivityVideo": {
+      "title": "ActivityVideo",
+      "description": "Public school/library activity video published by verified admins for all members to watch.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "publisherName": { "type": "string" },
+        "publisherHandle": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "activityTag": { "type": "string" },
+        "thumbnailBase64": { "type": "string" },
+        "videoFileName": { "type": "string" },
+        "durationSeconds": { "type": "integer" },
+        "videoChunkCount": { "type": "integer" },
+        "driveFileId": { "type": "string" },
+        "fileSizeBytes": { "type": "integer" },
+        "externalVideoUrl": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["PUBLIC"] },
+        "likesCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "publisherName", "publisherHandle", "title", "description", "activityTag", "thumbnailBase64", "visibility", "likesCount", "createdAt", "updatedAt"]
+    },
+    "ActivityVideoChunk": {
+      "title": "ActivityVideoChunk",
+      "description": "Chunked Base64 video payload uploaded by admins for in-app playback.",
+      "type": "object",
+      "properties": {
+        "activityId": { "type": "string" },
+        "authorId": { "type": "string" },
+        "chunkIndex": { "type": "integer" },
+        "dataBase64": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["activityId", "authorId", "chunkIndex", "dataBase64", "createdAt"]
+    },
+    "ActivityLike": {
+      "title": "ActivityLike",
+      "description": "Tracks user likes on activity videos.",
+      "type": "object",
+      "properties": {
+        "activityId": { "type": "string" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["activityId", "userId", "createdAt"]
+    },
+    "PublicGroup": {
+      "title": "PublicGroup",
+      "description": "Public library group chat room open to all authenticated users.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "topic": { "type": "string" },
+        "creatorId": { "type": "string" },
+        "creatorName": { "type": "string" },
+        "creatorHandle": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["PUBLIC"] },
+        "memberIds": { "type": "array", "items": { "type": "string" } },
+        "memberCount": { "type": "integer" },
+        "lastMessageText": { "type": "string" },
+        "lastMessageSenderName": { "type": "string" },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "topic", "creatorId", "creatorName", "creatorHandle", "visibility", "memberIds", "memberCount", "lastMessageText", "lastMessageSenderName", "createdAt", "updatedAt"]
+    },
+    "PublicGroupMessage": {
+      "title": "PublicGroupMessage",
+      "description": "Message sent inside a public library group chat.",
+      "type": "object",
+      "properties": {
+        "groupId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderHandle": { "type": "string" },
+        "text": { "type": "string" },
+        "sharedPostId": { "type": "string" },
+        "sharedPostTitle": { "type": "string" },
+        "sharedPostAuthor": { "type": "string" },
+        "sharedPostAttachmentType": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["groupId", "senderId", "senderName", "senderHandle", "text", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public profile directory (no PII)."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/AppNotification" },
+      "description": "In-app notifications owned by recipient userId."
+    },
+    "/users/{userId}/collections/{collectionId}": {
+      "schema": { "$ref": "#/entities/UserCollection" },
+      "description": "Custom book reading lists owned by userId."
+    },
+    "/users/{userId}/read_books/{bookId}": {
+      "schema": { "$ref": "#/entities/ReadBookRecord" },
+      "description": "Unique books opened by userId."
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/BookPost" },
+      "description": "Public library book posts (publishable by verified library admins)."
+    },
+    "/posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/BookComment" },
+      "description": "Comments and replies on a public book post."
+    },
+    "/post_attachments/{postId}/chunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/PdfChunk" },
+      "description": "Chunked PDF/DjVu data for a book post (uploadable by verified library admins)."
+    },
+    "/post_likes/{likeId}": {
+      "schema": { "$ref": "#/entities/PostLike" },
+      "description": "Post likes keyed by {postId}_{userId}."
+    },
+    "/follows/{followId}": {
+      "schema": { "$ref": "#/entities/FollowRelation" },
+      "description": "User follow relationships keyed by {followerId}_{targetId}."
+    },
+    "/library_admins/{userId}": {
+      "schema": { "$ref": "#/entities/LibraryAdminConfig" },
+      "description": "Per-user admin role document keyed by Firebase Auth UID."
+    },
+    "/library_admin_claims/{userId}": {
+      "schema": { "$ref": "#/entities/SecretClaim" },
+      "description": "Write-only atomic verification record for claiming library admin status."
+    },
+    "/developers/{userId}": {
+      "schema": { "$ref": "#/entities/DeveloperConfig" },
+      "description": "Per-user verified developer role document keyed by Firebase Auth UID."
+    },
+    "/developer_claims/{userId}": {
+      "schema": { "$ref": "#/entities/DeveloperClaim" },
+      "description": "Write-only atomic verification record for claiming developer status."
+    },
+    "/chat_codes/{code}": {
+      "schema": { "$ref": "#/entities/ChatCodeDirectory" },
+      "description": "Get-only directory mapping permanent chat codes (5-digit or 7780) to users."
+    },
+    "/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/ChatThread" },
+      "description": "Private 1-on-1 chat threads keyed by sorted uid1_uid2."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Private chat messages restricted to thread participants."
+    },
+    "/activity_videos/{activityId}": {
+      "schema": { "$ref": "#/entities/ActivityVideo" },
+      "description": "Public activity videos uploaded by admins and watched by all users."
+    },
+    "/activity_chunks/{activityId}/chunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/ActivityVideoChunk" },
+      "description": "Chunked video payloads uploaded by library admins."
+    },
+    "/activity_likes/{likeId}": {
+      "schema": { "$ref": "#/entities/ActivityLike" },
+      "description": "Activity likes keyed by {activityId}_{userId}."
+    },
+    "/public_groups/{groupId}": {
+      "schema": { "$ref": "#/entities/PublicGroup" },
+      "description": "Public group chat rooms open to all authenticated users."
+    },
+    "/public_groups/{groupId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/PublicGroupMessage" },
+      "description": "Real-time messages inside a public group chat."
+    }
+  }
+}
